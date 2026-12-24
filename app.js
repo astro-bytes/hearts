@@ -76,20 +76,7 @@ const signedScore = n => n < 0 ? `−${-n}` : `${n}`;
 $('dealer').onchange = () => act('dealer', { id: $('dealer').value });
 $('undo').onclick = () => act('undo');
 
-// One row per hand, one column per player.
-function drawSheet() {
-  const s = state, head = el('tr'), rows = [], total = el('tr');
-  head.append(el('th', '#'), ...s.players.map(p => { const th = el('th'); th.append(el('span', nameOf(s, p))); return th; }));
-  if (s.players.some(p => p.start)) { const tr = el('tr'); tr.append(el('th', ''), ...s.players.map(p => el('td', p.start || ''))); rows.push(tr); }
-  s.hands.forEach((h, i) => {
-    const tr = el('tr'); tr.append(el('th', i + 1));
-    for (const p of s.players) { const td = el('td', h.entries[p.id] ? signedScore(h.points[p.id]) : '–'), more = h.entries[p.id] && markFor(h.entries[p.id]); if (more) td.append(el('small', more)); tr.append(td); }
-    rows.push(tr);
-  });
-  total.className = 'total'; total.append(el('th', '='), ...s.players.map(p => el('td', signedScore(p.score))));
-  $('sheetTable').className = 'narrow'; $('sheetTable').replaceChildren(head, ...rows, total);
-}
-$('openSheet').onclick = () => { drawSheet(); openPanel('sheet'); };
+$('openSheet').onclick = () => { openPanel('sheet'); drawSheet(); };   // open first, so names can be measured
 $('openRules').onclick = () => { drawRules(); openPanel('rules'); };
 
 function render() {
@@ -103,10 +90,22 @@ function render() {
   if (!drawShell(s, { title: s.phase === 'over' ? 'Final scores' : s.phase === 'tie' ? 'Tied!' : `Hand ${s.hand}`, undo: s.canUndo, sheet: s.hands.length > 0 })) return;
   drawGame(s, person(s, s.me));
 }
+function drawSheet() {
+  const s = state, low = Math.min(...s.players.map(p => p.score));
+  sheetGrid('Hand', s.players.map(p => ({ name: nameOf(s, p), me: p.id === s.me, total: signedScore(p.score), lead: p.score === low })), [
+    // Someone who joined late starts with points.
+    ...(s.players.some(p => p.start) ? [{ label: 'Start', cells: s.players.map(p => p.start ? { text: p.start } : { text: '·', mark: 'dim' }) }] : []),
+    ...s.hands.map((h, i) => ({ label: i + 1, cells: s.players.map(p => {
+      const e = h.entries[p.id], n = h.points[p.id];
+      if (!e) return { text: '–', mark: 'dim' };
+      if (e.hearts === Game.HEARTS && e.queen) return { text: signedScore(n), sub: 'Moon!', mark: 'good best' };
+      return { text: signedScore(n), sub: [e.queen && 'Q♠', e.jack && 'J♦'].filter(Boolean).join(' '), mark: e.queen ? 'chip' : n === 0 ? 'dim' : '' };
+    }) })),
+  ]);
+}
 const blank = s => ({ hearts: null, queen: false, jack: false, moon: false, jackTo: '' });
 const byRank = (a, b) => a.score - b.score;
 const cardsTaken = e => [e.hearts ? `${e.hearts}♥` : '', e.queen ? 'Q♠' : '', e.jack ? 'J♦' : ''].filter(Boolean).join(' ') || 'Nothing';
-const markFor = e => e.hearts === Game.HEARTS && e.queen ? 'Moon' : e.queen ? 'Q♠' : '';
 // Once someone has sent their cards, everyone can see them, so a miscount is easy to find.
 const noteFor = (s, p) => p.entry ? cardsTaken(p.entry) : s.phase === 'play' && p.gain != null ? `Last hand ${signed(p.gain)}` : '';
 
