@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17623f">
+<title>Hearts</title>
+<meta name="author" content="Astrobytes">
+<meta name="description" content="A scorekeeper for Hearts. See who to pass to, tap in the hearts you took and let the app check that every hand adds up.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hearts">
+<meta property="og:title" content="Hearts">
+<meta property="og:description" content="A scorekeeper for Hearts. See who to pass to, tap in the hearts you took and let the app check that every hand adds up.">
+<meta property="og:image" content="https://astro-bytes.github.io/hearts/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A heart card in front of a spade beside the words Hearts">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hearts">
+<link rel="stylesheet" href="style.css">
+<style>
+:root{--main:#17623f;--deep:#0e442b;--gold:#ffc4cf;--ink:#0a2f1e;--soft:#d3ebdd}
+#entry{margin-bottom:4px}
+.ask{display:flex;justify-content:space-between;font-weight:700;margin:12px 0 6px}
+.ask span{font-weight:400;color:var(--soft)}
+.go{font-size:20px;min-height:58px;border-radius:18px;margin-top:10px}
+.sent,#sitOut,#tie{background:var(--deep);border-radius:20px;padding:16px;text-align:center;margin-top:4px}
+.sent h2,#tie h2{margin:0 0 4px;font-size:26px;line-height:1.15}
+.sent p,#sitOut p,#tie p{margin:0;overflow-wrap:anywhere}
+#winner{background:var(--gold);color:var(--ink);border-radius:20px;padding:18px;text-align:center;margin-bottom:10px}
+#winner h2{margin:0 0 4px;font-size:32px;line-height:1.1;overflow-wrap:anywhere}
+#winner p{margin:0}
+#news{overflow-wrap:anywhere}
+#dealer{font-size:15px}
+.p.me b,.p b{flex:none}
+#sheetTable .total th,#sheetTable .total td{font-weight:900;font-size:17px;border-top:2px solid #fff}
+
+#pass{background:var(--gold);color:var(--ink);border-radius:18px;padding:12px;text-align:center}
+#pass b{display:block;font-size:22px;line-height:1.2;font-weight:900;overflow-wrap:anywhere}
+#pass span{display:block;overflow-wrap:anywhere;font-size:16px}
+.count{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:8px}
+.count button{min-height:46px;padding:0;border-radius:12px;font-size:19px}
+#entry .row button,#helperForm .row button{padding:8px 4px}
+.moonCard{margin-top:10px;background:var(--deep);border-radius:20px;padding:16px;text-align:center}
+.moonCard h2{margin:0 0 4px;font-size:28px;color:var(--gold)}
+.moonCard p{margin:0}
+.who2{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.who2 button{overflow-wrap:anywhere;line-height:1.2;min-height:46px}
+.warn{background:#fff;color:var(--ink);border-radius:14px;padding:10px 14px;margin:8px 0 0;font-weight:700;overflow-wrap:anywhere}
+.quick{display:flex;gap:6px;margin-top:6px}
+.quick button{min-height:44px;font-size:16px;padding:0}
+</style>
+</head>
+<body>
+<div id="offline" hidden><span id="offlineText" role="status"></span><button id="reconnect">Reconnect</button></div>
+<main>
+  <section id="home">
+    <h1>Hearts</h1>
+    <p>Play with a real deck. Your phones handle the passing and the points.</p>
+    <button id="resume" class="gold" hidden>Resume your game</button>
+    <button id="rejoin" class="gold" hidden></button>
+    <label for="name">Your name</label>
+    <input id="name" maxlength="16" autocomplete="nickname">
+    <form id="joinForm">
+      <label for="joinCode">Game code</label>
+      <div class="row">
+        <input id="joinCode" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false">
+        <button class="gold">Join game</button>
+      </div>
+    </form>
+    <form id="createForm" class="box">
+      <h2 style="margin-top:0">Or start a new game</h2>
+      <p style="margin:0">You'll be the host and pick the setup next. You can play too. The game runs on this phone, so keep this page open.</p>
+      <button style="margin-top:16px">Create game</button>
+    </form>
+    <div class="links"><button class="link openHelp">How to host and play</button><button id="openHistory" class="link" hidden>Past games</button></div>
+    <footer>
+      <p>Made by Astrobytes</p>
+      <p>&copy; 2026 Astrobytes. All rights reserved.</p>
+      <nav aria-label="Legal"><a href="terms.html">Terms and Conditions</a><a href="privacy.html">Privacy Policy</a></nav>
+    </footer>
+  </section>
+
+  <section id="history" hidden>
+    <div class="bar"><button id="closeHistory" aria-label="Close past games">✕</button><h1>Past games</h1></div>
+    <div id="pastList"></div>
+    <p style="margin-top:14px;color:var(--soft)">Saved only on this phone, in this browser. Up to 30 games are kept.</p>
+  </section>
+
+  <header id="bar" hidden>
+    <button id="leave" aria-label="Leave game">✕</button>
+    <h1 id="title"></h1>
+    <button id="undo">Undo</button>
+  </header>
+
+  <section id="lobby" hidden>
+    <div id="invite" class="box">
+      <div id="qr"></div>
+      <div><p>To join, scan this or go to <b id="addr"></b></p><div id="code"></div></div>
+    </div>
+    <div class="row"><button id="share">Share invite</button><button id="start" class="gold">Start game</button></div>
+    <p id="setupLine"></p>
+    <button id="openSetup" class="link">Change setup</button>
+    <p id="lobbyWait" style="margin-top:12px">Waiting for the host to start.</p>
+
+  </section>
+
+  <section id="game" hidden>
+    <div id="pass" role="status"><b id="passTitle"></b><span id="passText"></span></div>
+
+    <div id="entry"></div>
+    <div id="sitOut"><p>You're in! You'll be dealt in on the next hand.</p></div>
+    <div id="winner"><h2 id="winnerName"></h2><p id="winnerText"></p></div>
+    <button id="force" class="link">Score it anyway</button>
+    <div id="endButtons" class="row"><button id="again" class="gold">Play again</button><button id="save">Save scores</button></div>
+  </section>
+
+  <section id="table" hidden>
+    <div class="listHead"><h2 id="listTitle">Players</h2><span id="tally"></span></div>
+    <ol id="players"></ol>
+    <p id="editHint" style="margin-top:10px" hidden>Use the arrows to match where people are sitting. Left is the next person down the list.</p>
+    <div id="dealerBox" hidden><label for="dealer">Dealer this hand</label><select id="dealer"></select></div>
+    <form id="addForm" hidden>
+      <label for="addName">Add someone without a phone</label>
+      <div class="row"><input id="addName" maxlength="16" autocomplete="off" placeholder="Their name"><button>Add</button></div>
+      <p style="margin-top:8px">You'll score for them on this phone.</p>
+    </form>
+    <button id="done" class="gold" hidden>Done</button>
+    <div class="links">
+      <button id="edit" class="link">Players</button>
+      <button id="openSheet" class="link">Score sheet</button>
+      <button id="openRules" class="link">Rules</button>
+      <button class="link openHelp">Help</button>
+    </div>
+    <p id="gameCode">Join code <b></b></p>
+  </section>
+</main>
+<dialog id="help" aria-labelledby="helpTitle">
+  <div class="bar"><button aria-label="Close">✕</button><h1 id="helpTitle">How to play</h1></div>
+  <h2>If you're hosting</h2>
+  <ol>
+    <li>Type your name and tap <b>Create game</b>.</li>
+    <li>Tap <b>Change setup</b> to pick the end score, passing, the jack of diamonds and how the moon scores.</li>
+    <li>Show people the QR code, or share the joining steps below.</li>
+    <li>Tap <b>Players</b> to add people without a phone, match the seats and pick the dealer.</li>
+    <li>Tap <b>Start game</b>.</li>
+    <li>For anyone without a phone, tap <b>Score</b> next to their name after each hand.</li>
+  </ol>
+  <p>The game runs on your phone, so keep this page open and your phone charged. If it closes, open the site again and tap <b>Resume your game</b>.</p>
+  <h2>If you're joining</h2>
+  <ol>
+    <li>Get on the same Wi-Fi as the host.</li>
+    <li>Scan the host's QR code or open their link.</li>
+    <li>Type your name and tap <b>Join game</b>. If your phone asks about local network access, tap <b>Allow</b>.</li>
+  </ol>
+  <button id="shareSteps" class="gold">Share joining steps</button>
+  <h2>Playing</h2>
+  <ol>
+    <li>Your phone shows who to pass to and who passes to you.</li>
+    <li>Play the hand with real cards.</li>
+    <li>Tap how many hearts you took, and the queen of spades if you took it. Then send your score.</li>
+    <li>If the hand doesn't add up, the app says what's off. Whoever miscounted taps <b>Undo</b>.</li>
+    <li>Took everything? One person taps <b>I shot the moon</b> and the hand is scored for everyone.</li>
+  </ol>
+  <p>Once you're in a game, tap <b>Rules</b> for a quick guide to the setup your host picked.</p>
+</dialog>
+<dialog id="rules" aria-labelledby="rulesTitle">
+  <div class="bar"><button aria-label="Close">✕</button><h1 id="rulesTitle">Rules</h1></div>
+  <div id="rulesBody"></div>
+</dialog>
+<dialog id="setup" aria-labelledby="setupTitle">
+  <div class="bar"><button aria-label="Close without saving">✕</button><h1 id="setupTitle">Setup</h1></div>
+  <form id="setupForm">
+    <label for="limit">Play to</label>
+    <input id="limit" inputmode="numeric" maxlength="3" autocomplete="off">
+    <div id="quick" class="quick"><button type="button">50</button><button type="button">75</button><button type="button">100</button></div>
+    <label for="moon">Shooting the moon</label>
+    <select id="moon"><option value="add">Everyone else gains 26</option><option value="subtract">Shooter loses 26</option></select>
+    <label class="check" style="margin-top:12px"><input type="checkbox" id="passing"><span>Pass cards<small>3 cards before each hand, and one hand with no passing</small></span></label>
+    <label class="check"><input type="checkbox" id="jack"><span>Jack of diamonds<small>Taking it is worth −10</small></span></label>
+    <button class="gold" style="margin-top:14px">Use this setup</button>
+  </form>
+</dialog>
+<dialog id="sheet" aria-labelledby="sheetTitle">
+  <div class="bar"><button aria-label="Close">✕</button><h1 id="sheetTitle">Score sheet</h1></div>
+  <table id="sheetTable"></table>
+
+</dialog>
+<dialog id="helper" aria-labelledby="helperTitle">
+  <div class="bar"><button aria-label="Close">✕</button><h1 id="helperTitle"></h1></div>
+  <div id="helperForm" style="margin-top:8px"></div>
+  <button id="helperUndo" style="margin-top:12px">Undo their score</button>
+</dialog>
+<div id="err" role="alert" hidden></div>
+
+<script src="qrcode.js"></script>
+<script src="peerjs.min.js"></script>
+<script src="game.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
