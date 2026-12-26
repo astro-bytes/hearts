@@ -1,4 +1,4 @@
-const VERSION = '8, Dec 25, 2026';   // set when publishing
+const VERSION = '9, Dec 25, 2026';   // set when publishing
 // Rules and scoring. This runs on the host's phone, which is the only copy of the game that counts.
 const Game = (() => {
 const LEAST = 3, MAX_PLAYERS = 6, HEARTS = 13, QUEEN = 13, JACK = -10, MOON = 26;

@@ -2,6 +2,7 @@
 "use strict";
 const APP = {
   key: 'hearts', name: 'Hearts', least: 3, ordered: true, low: true,
+  dealBy: 'dealer', turn: s => dealing(s),
   invite: 'Keep score with us on Hearts!',
   lastStep: 'Play with a real deck. After each hand, tap in the hearts you took.',
   describe: o => `Play to ${o.limit}. ${o.pass ? 'Pass 3 cards' : 'No passing'}. ${o.jack ? 'Jack of diamonds is −10. ' : ''}Shoot the moon: ${o.moon === 'add' ? 'everyone else +26' : 'shooter −26'}.`,

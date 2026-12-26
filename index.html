@@ -25,7 +25,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Hearts">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../game-kit/v1/style.css">
 <style>
 :root{--main:#17623f;--deep:#0e442b;--gold:#ffc4cf;--ink:#0a2f1e;--soft:#d3ebdd}
 #entry{margin-bottom:4px}
@@ -140,8 +140,8 @@
   <section id="table" hidden>
     <div class="listHead"><h2 id="listTitle">Players</h2><span id="tally"></span></div>
     <ol id="players"></ol>
-    <p id="editHint" style="margin-top:10px" hidden>Use the arrows to match where people are sitting. Left is the next person down the list.</p>
-    <div id="dealerBox" hidden><label for="dealer">Dealer this hand</label><select id="dealer"></select></div>
+    <p id="editHint" style="margin-top:10px" hidden></p>
+    <div id="dealerBox" hidden><label for="dealer">Dealer</label><select id="dealer"></select></div>
     <form id="addForm" hidden>
       <label for="addName">Add someone without a phone</label>
       <div class="row"><input id="addName" maxlength="16" autocomplete="off" placeholder="Their name"><button>Add</button></div>
@@ -215,11 +215,11 @@
 </dialog>
 <div id="err" role="alert" hidden></div>
 
-<script src="qrcode.js"></script>
-<script src="peerjs.min.js"></script>
+<script src="../game-kit/v1/qrcode.js"></script>
+<script src="../game-kit/v1/peerjs.min.js"></script>
 <script src="game.js"></script>
 <script>document.getElementById('version').textContent = VERSION;</script>
-<script src="core.js"></script>
+<script src="../game-kit/v1/core.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
