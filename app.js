@@ -62,7 +62,7 @@ function drawPlayers(s) {
     if (!p.online) notes.push('Offline');
     who.append(el('span', nameOf(s, p), 'n'));
     const note = notes.filter(Boolean).join(', '); if (note) who.append(el('small', note));
-    li.append(who);
+    li.append(who); li.dataset.face = p.id;
     if (editing) editButtons(li, s, p, i, shown.length);
     else if (!lobby) {
       li.append(el('b', signedScore(p.score)));
